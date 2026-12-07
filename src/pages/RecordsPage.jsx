@@ -36,9 +36,11 @@ export default function RecordsPage() {
         onChange={(e) => setQuery(e.target.value)} />
 
       {filtered.length === 0 && <p className="muted">기록이 없어요.</p>}
-      {filtered.map((r) => (
-        <RecordCard key={r.id} record={r} bookTitle={titleOf(r.bookId)} onDelete={removeRecord} />
-      ))}
+      <div className="records-grid">
+        {filtered.map((r) => (
+          <RecordCard key={r.id} record={r} bookTitle={titleOf(r.bookId)} onDelete={removeRecord} />
+        ))}
+      </div>
     </div>
   )
 }

@@ -6,12 +6,14 @@ import { searchCatalog } from '../data/catalog.js'
 export default function useBookSearch(keyword) {
   const [results, setResults] = useState([])
   const [status, setStatus] = useState('idle') // idle | loading | done | offline
+  const [source, setSource] = useState(null)
 
   useEffect(() => {
     const q = keyword.trim()
     if (q.length < 2) {
       setResults([])
       setStatus('idle')
+      setSource(null)
       return
     }
 
@@ -19,13 +21,15 @@ export default function useBookSearch(keyword) {
     const timer = setTimeout(async () => {
       setStatus('loading')
       try {
-        const books = await searchBooks(q, { signal: controller.signal })
-        setResults(books)
+        const found = await searchBooks(q, { signal: controller.signal })
+        setResults(found.books)
+        setSource(found.source)
         setStatus('done')
       } catch (err) {
         if (err.name === 'AbortError') return
         // 인터넷이 안 되면 내장된 예시 목록에서라도 찾아 준다
         setResults(searchCatalog(q).map((b) => ({ ...b, id: b.title, coverUrl: null })))
+        setSource(null)
         setStatus('offline')
       }
     }, 400)
@@ -36,5 +40,5 @@ export default function useBookSearch(keyword) {
     }
   }, [keyword])
 
-  return { results, status }
+  return { results, status, source }
 }
